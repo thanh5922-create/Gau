@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đếm thời gian</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  height:100vh;
+  font-family:'Nunito',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:url("images/anh.jpg") no-repeat center/cover;
+}
+
+.overlay{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+}
+
+.container{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  color:white;
+}
+
+#main{ font-size:9vw; }
+#sub{ font-size:3vw; margin-top:10px; }
+
+.controls{
+  margin-top:30px;
+  padding:15px 25px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);
+  display:inline-flex;
+  gap:15px;
+}
+
+button{
+  font-family:'Nunito',sans-serif;
+  font-size:1.2vw;
+  padding:10px 18px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<div class="container">
+  <div id="main"></div>
+  <div id="sub"></div>
+
+  <div class="controls">
+    <button id="yearBtn" onclick="toggleYear()">Ẩn năm</button>
+    <button id="monthBtn" onclick="toggleMonth()">Ẩn tháng</button>
+  </div>
+</div>
+
+<script>
+
+const startDate = new Date("2024-11-13T20:40:00");
+
+let hideYear=false;
+let hideMonth=false;
+
+function toggleYear(){
+  hideYear=!hideYear;
+  yearBtn.textContent = hideYear ? "Hiện năm" : "Ẩn năm";
+}
+
+function toggleMonth(){
+  hideMonth=!hideMonth;
+  monthBtn.textContent = hideMonth ? "Hiện tháng" : "Ẩn tháng";
+}
+
+function daysSinceLast13(now){
+  let y=now.getFullYear();
+  let m=now.getMonth();
+  let last=new Date(y,m,13);
+  if(now<last) last=new Date(y,m-1,13);
+  return Math.floor((now-last)/(1000*60*60*24));
+}
+
+function daysSinceLastNov13(now){
+  let y=now.getFullYear();
+  let last=new Date(y,10,13);
+  if(now<last) last=new Date(y-1,10,13);
+  return Math.floor((now-last)/(1000*60*60*24));
+}
+
+function totalDays(now){
+  return Math.floor((now-startDate)/(1000*60*60*24));
+}
+
+function diffYMD(now){
+  let y=now.getFullYear()-startDate.getFullYear();
+  let m=now.getMonth()-startDate.getMonth();
+  let d=now.getDate()-startDate.getDate();
+
+  if(d<0){
+    m--;
+    d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();
+  }
+  if(m<0){
+    y--;
+    m+=12;
+  }
+  return {y,m,d};
+}
+
+function update(){
+
+  const now=new Date();
+  let diff=diffYMD(now);
+
+  let years=diff.y;
+  let months=diff.m;
+  let days=diff.d;
+
+  // LOGIC NGÀY
+  if(!hideYear && !hideMonth){
+    days=daysSinceLast13(now);
+  }
+  else if(!hideYear && hideMonth){
+    days=daysSinceLastNov13(now);
+  }
+  else if(hideYear && !hideMonth){
+    days=daysSinceLast13(now);
+  }
+  else{
+    days=totalDays(now);
+  }
+
+  // DỒN NĂM
+  if(hideYear){
+    months += years*12;
+    years=0;
+  }
+
+  let diffTime=now-startDate;
+  let s=Math.floor(diffTime/1000);
+  let m=Math.floor(s/60);
+  let h=Math.floor(m/60);
+
+  let hours=h%24;
+  let minutes=m%60;
+  let seconds=s%60;
+
+  let text="";
+  if(!hideYear) text+=years+" năm ";
+  if(!hideMonth) text+=months+" tháng ";
+  text+=days+" ngày";
+
+  main.textContent=text;
+  sub.textContent=`${hours} giờ ${minutes} phút ${seconds} giây`;
+}
+
+setInterval(update,1000);
+update();
+
+</script>
+</body>
+</html>
